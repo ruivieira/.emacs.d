@@ -75,6 +75,45 @@ it is installed, and the desktop's own interface font otherwise."
 
 (rv-apply-font)
 
+;;; Packages
+
+(require 'package)
+
+;; MELPA is not one of the default archives, and treemacs is published there.
+(add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/") t)
+
+;; Interactive startup activates installed packages before loading this file, but
+;; --batch does not, so activate here too to keep `require' working in both.
+(package-initialize)
+
+(unless (package-installed-p 'treemacs)
+  (unless package-archive-contents
+    (package-refresh-contents))
+  (package-install 'treemacs))
+
+;;; Treemacs
+
+(require 'treemacs)
+
+(defcustom rv-treemacs-start t
+  "Whether to open the treemacs sidebar at startup."
+  :type 'boolean
+  :group 'rv)
+
+(defun rv-treemacs-startup ()
+  "Open the treemacs sidebar for an interactive session.
+On the very first run the workspace is empty, so treemacs asks for the
+root of the first project and remembers it from then on."
+  (interactive)
+  (unless noninteractive
+    (treemacs)))
+
+(setq treemacs-width 30
+      treemacs-git-mode 'deferred)  ; git status once the tree settles
+
+(when rv-treemacs-start
+  (add-hook 'emacs-startup-hook #'rv-treemacs-startup))
+
 ;;; Custom
 ; set the normal CUA mode
 (cua-mode t)
