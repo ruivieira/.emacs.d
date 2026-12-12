@@ -23,6 +23,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   follows the desktop colour scheme by default, and `M-x rv-toggle-theme`
   switches between the two.
 - MELPA to `package-archives`.
+
+### Changed
+
+- Installed packages live in `elpa/` inside this repository, and the transient
+  state Emacs and treemacs write to `.cache/`, both ignored by git.
+- Treemacs uses Doom's settings: case-insensitive alphabetical sorting, three
+  collapsed directory levels, never another window, no cursor following, and
+  its persistence files under `.cache/`.
+
+### Removed
+
+- Vertical scroll bars, which Doom switches off as well rather than theming
+  them; the treemacs frame looks cleaner without one.
+
+## [0.1.0] - 2026-12-12
+
+The first version recorded here: the configuration as it was before this file
+existed, plus the font and window-chrome work that started it.
+
+### Added
+
 - File-local `lexical-binding` cookie in `init.el`; Emacs 31 warns at startup
   when an init file does not declare its Lisp dialect.
 - `rv-font-family` option selecting the family for the default (text) face,
@@ -40,14 +61,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   reflected in Emacs rather than leaving the two out of step.
 - The font is applied to existing and future frames, so a second frame opened
   with `make-frame` no longer falls back to the Emacs default font.
-- Installed packages live in `elpa/` inside this repository, and the transient
-  state Emacs and treemacs write to `.cache/`, both ignored by git.
-- Treemacs uses Doom's settings: case-insensitive alphabetical sorting, three
-  collapsed directory levels, never another window, no cursor following, and
-  its persistence files under `.cache/`.
 
 ### Removed
 
 - The GUI tool bar.
-- Vertical scroll bars, which Doom switches off as well rather than theming
-  them; the treemacs frame looks cleaner without one.
