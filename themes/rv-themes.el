@@ -1,0 +1,197 @@
+;;; rv-themes.el --- Palettes and faces shared by the rv themes -*- lexical-binding: t; -*-
+
+;;; Commentary:
+
+;; One face table, two colour schemes, so the light and dark themes cannot
+;; drift apart: only the palette below changes between them.
+;;
+;; The colours are the ones ruivieira.dev uses.  That site is gruvbox-flavoured
+;; -- its accent is gruvbox orange #fe8019 on #1b1815 -- so the syntax colours
+;; come from gruvbox too, and read as the same family as the chrome.
+
+;;; Code:
+
+(defconst rv-themes-palettes
+  '(;; ruivieira.dev dark palette: --color-* under .dark in its stylesheet.
+    (dark
+     (bg . "#1b1815") (surface . "#27231f") (surface-alt . "#332e29")
+     (border . "#5f574d") (border-soft . "#47413a")
+     (text . "#ebdbb2") (heading . "#fbf1c7") (secondary . "#c6b69a")
+     (muted . "#ae9f88") (faint . "#9a8b74")
+     (accent . "#fe8019") (link . "#fe8019") (link-hover . "#fabd2f")
+     (selection . "#5e3d10") (toc . "#55401a") (code-bg . "#27231f")
+     (scrollbar . "#6e6459") (scrollbar-bg . "#1b1815") (quote-text . "#d6c6a6")
+     (red . "#fb4934") (green . "#b8bb26") (yellow . "#fabd2f")
+     (blue . "#83a598") (purple . "#d3869b") (aqua . "#8ec07c")
+     (orange . "#fe8019")
+     (add-bg . "#2c3520") (del-bg . "#3a2522") (chg-bg . "#3a3320"))
+    ;; ruivieira.dev light palette: --color-* under :root in the same sheet.
+    (light
+     (bg . "#fdfbf4") (surface . "#f5f0e0") (surface-alt . "#efe8d4")
+     (border . "#d9cdae") (border-soft . "#e6dcc2")
+     (text . "#17140f") (heading . "#0d0b08") (secondary . "#4a4438")
+     (muted . "#6b6353") (faint . "#8a8170")
+     (accent . "#b34f04") (link . "#8a3c05") (link-hover . "#5f2802")
+     (selection . "#f6dfae") (toc . "#f7e2b0") (code-bg . "#efe8d4")
+     (scrollbar . "#c9bd9c") (scrollbar-bg . "#f5f0e0") (quote-text . "#453e33")
+     (red . "#9d0006") (green . "#79740e") (yellow . "#b57614")
+     (blue . "#076678") (purple . "#8f3f71") (aqua . "#427b58")
+     (orange . "#af3a03")
+     (add-bg . "#e6ebd0") (del-bg . "#f4dedb") (chg-bg . "#f3ead0")))
+  "Colour palettes for the rv themes, keyed by variant.")
+
+(defun rv-themes--color (variant key)
+  "Return the colour KEY from the VARIANT palette."
+  (or (alist-get key (alist-get variant rv-themes-palettes))
+      (error "rv-themes: no colour %s in the %s palette" key variant)))
+
+(defun rv-themes--install (theme variant)
+  "Apply the VARIANT palette to the faces of THEME."
+  (let ((bg (rv-themes--color variant 'bg))
+        (surface (rv-themes--color variant 'surface))
+        (surface-alt (rv-themes--color variant 'surface-alt))
+        (border (rv-themes--color variant 'border))
+        (border-soft (rv-themes--color variant 'border-soft))
+        (text (rv-themes--color variant 'text))
+        (heading (rv-themes--color variant 'heading))
+        (secondary (rv-themes--color variant 'secondary))
+        (muted (rv-themes--color variant 'muted))
+        (faint (rv-themes--color variant 'faint))
+        (accent (rv-themes--color variant 'accent))
+        (link (rv-themes--color variant 'link))
+        (link-hover (rv-themes--color variant 'link-hover))
+        (selection (rv-themes--color variant 'selection))
+        (toc (rv-themes--color variant 'toc))
+        (code-bg (rv-themes--color variant 'code-bg))
+        (scrollbar (rv-themes--color variant 'scrollbar))
+        (scrollbar-bg (rv-themes--color variant 'scrollbar-bg))
+        (quote-text (rv-themes--color variant 'quote-text))
+        (red (rv-themes--color variant 'red))
+        (green (rv-themes--color variant 'green))
+        (yellow (rv-themes--color variant 'yellow))
+        (blue (rv-themes--color variant 'blue))
+        (purple (rv-themes--color variant 'purple))
+        (aqua (rv-themes--color variant 'aqua))
+        (orange (rv-themes--color variant 'orange))
+        (add-bg (rv-themes--color variant 'add-bg))
+        (del-bg (rv-themes--color variant 'del-bg))
+        (chg-bg (rv-themes--color variant 'chg-bg)))
+    (custom-theme-set-faces
+     theme
+     ;; Frame and chrome
+     `(default ((t (:background ,bg :foreground ,text))))
+     `(cursor ((t (:background ,accent :foreground ,bg))))
+     `(fringe ((t (:background ,bg :foreground ,faint))))
+     `(vertical-border ((t (:foreground ,border-soft))))
+     `(window-divider ((t (:foreground ,border-soft))))
+     `(window-divider-first-pixel ((t (:foreground ,border-soft))))
+     `(window-divider-last-pixel ((t (:foreground ,border-soft))))
+     `(scroll-bar ((t (:background ,scrollbar-bg :foreground ,scrollbar))))
+     `(tooltip ((t (:background ,surface-alt :foreground ,text))))
+     `(menu ((t (:background ,surface-alt :foreground ,text))))
+     `(header-line ((t (:background ,surface-alt :foreground ,secondary
+                                    :box (:line-width 1 :color ,border-soft)))))
+     `(header-line-highlight ((t (:background ,selection :foreground ,heading))))
+     `(mode-line ((t (:background ,surface-alt :foreground ,heading
+                                  :box (:line-width 1 :color ,border)))))
+     `(mode-line-inactive ((t (:background ,surface :foreground ,muted
+                                           :box (:line-width 1 :color ,border-soft)))))
+     `(mode-line-buffer-id ((t (:foreground ,accent :weight bold))))
+     `(mode-line-emphasis ((t (:foreground ,heading :weight bold))))
+     `(mode-line-highlight ((t (:foreground ,accent))))
+     ;; Selection, search, matching
+     `(region ((t (:background ,selection :foreground ,heading))))
+     `(secondary-selection ((t (:background ,surface-alt))))
+     `(highlight ((t (:background ,selection :foreground ,heading))))
+     `(hl-line ((t (:background ,surface))))
+     `(shadow ((t (:foreground ,faint))))
+     `(isearch ((t (:background ,toc :foreground ,heading :weight bold))))
+     `(isearch-fail ((t (:background ,del-bg :foreground ,red :weight bold))))
+     `(lazy-highlight ((t (:background ,toc :foreground ,heading))))
+     `(match ((t (:background ,accent :foreground ,bg))))
+     `(show-paren-match ((t (:foreground ,accent :weight bold :underline t))))
+     `(show-paren-mismatch ((t (:background ,red :foreground ,bg :weight bold))))
+     ;; Text furniture
+     `(minibuffer-prompt ((t (:foreground ,accent :weight bold))))
+     `(link ((t (:foreground ,link :underline t))))
+     `(link-visited ((t (:foreground ,purple :underline t))))
+     `(link-hover ((t (:foreground ,link-hover))))
+     `(button ((t (:foreground ,accent :underline t))))
+     `(escape-glyph ((t (:foreground ,muted))))
+     `(homoglyph ((t (:foreground ,muted))))
+     `(nobreak-space ((t (:foreground ,muted :underline t))))
+     `(trailing-whitespace ((t (:background ,red))))
+     `(line-number ((t (:foreground ,faint))))
+     `(line-number-current-line ((t (:foreground ,accent :weight bold))))
+     `(line-number-major-tick ((t (:foreground ,border))))
+     `(line-number-minor-tick ((t (:foreground ,border-soft))))
+     `(fill-column-indicator ((t (:foreground ,border-soft))))
+     `(whitespace-space ((t (:foreground ,faint))))
+     `(whitespace-tab ((t (:foreground ,faint))))
+     `(whitespace-newline ((t (:foreground ,faint))))
+     ;; Status
+     `(error ((t (:foreground ,red :weight bold))))
+     `(warning ((t (:foreground ,yellow :weight bold))))
+     `(success ((t (:foreground ,green :weight bold))))
+     ;; Font lock
+     `(font-lock-comment-face ((t (:foreground ,muted :slant italic))))
+     `(font-lock-comment-delimiter-face ((t (:foreground ,muted))))
+     `(font-lock-doc-face ((t (:foreground ,quote-text :slant italic))))
+     `(font-lock-string-face ((t (:foreground ,green))))
+     `(font-lock-keyword-face ((t (:foreground ,red :weight bold))))
+     `(font-lock-builtin-face ((t (:foreground ,aqua))))
+     `(font-lock-function-name-face ((t (:foreground ,green))))
+     `(font-lock-variable-name-face ((t (:foreground ,blue))))
+     `(font-lock-type-face ((t (:foreground ,yellow))))
+     `(font-lock-constant-face ((t (:foreground ,purple))))
+     `(font-lock-warning-face ((t (:foreground ,orange :weight bold))))
+     `(font-lock-negation-char-face ((t (:foreground ,red))))
+     `(font-lock-preprocessor-face ((t (:foreground ,aqua))))
+     `(font-lock-operator-face ((t (:foreground ,orange))))
+     `(font-lock-property-name-face ((t (:foreground ,blue))))
+     `(font-lock-property-use-face ((t (:foreground ,blue))))
+     `(font-lock-regexp-grouping-backslash ((t (:foreground ,yellow))))
+     `(font-lock-regexp-grouping-construct ((t (:foreground ,red))))
+     ;; Diffs
+     `(diff-added ((t (:background ,add-bg :foreground ,green))))
+     `(diff-removed ((t (:background ,del-bg :foreground ,red))))
+     `(diff-changed ((t (:background ,chg-bg :foreground ,yellow))))
+     `(diff-refine-added ((t (:background ,green :foreground ,bg))))
+     `(diff-refine-removed ((t (:background ,red :foreground ,bg))))
+     `(diff-refine-changed ((t (:background ,yellow :foreground ,bg))))
+     `(diff-header ((t (:background ,surface-alt :foreground ,secondary))))
+     `(diff-file-header ((t (:background ,surface-alt :foreground ,heading))))
+     `(diff-hunk-header ((t (:background ,surface :foreground ,accent))))
+     ;; Org
+     `(org-level-1 ((t (:foreground ,accent :weight bold :height 1.2))))
+     `(org-level-2 ((t (:foreground ,heading :weight bold))))
+     `(org-level-3 ((t (:foreground ,yellow :weight bold))))
+     `(org-level-4 ((t (:foreground ,aqua :weight bold))))
+     `(org-link ((t (:foreground ,link :underline t))))
+     `(org-code ((t (:foreground ,aqua))))
+     `(org-verbatim ((t (:foreground ,purple))))
+     `(org-block ((t (:background ,code-bg))))
+     `(org-block-begin-line ((t (:background ,code-bg :foreground ,faint))))
+     `(org-block-end-line ((t (:background ,code-bg :foreground ,faint))))
+     `(org-quote ((t (:foreground ,quote-text :slant italic))))
+     `(org-table ((t (:foreground ,blue))))
+     `(org-todo ((t (:foreground ,red :weight bold))))
+     `(org-done ((t (:foreground ,green :weight bold))))
+     `(org-date ((t (:foreground ,purple :underline t))))
+     ;; Treemacs
+     `(treemacs-root-face ((t (:foreground ,heading :weight bold))))
+     `(treemacs-directory-face ((t (:foreground ,accent))))
+     `(treemacs-file-face ((t (:foreground ,text))))
+     `(treemacs-tags-face ((t (:foreground ,purple))))
+     `(treemacs-term-node-face ((t (:foreground ,muted))))
+     `(treemacs-git-added-face ((t (:foreground ,aqua))))
+     `(treemacs-git-modified-face ((t (:foreground ,yellow))))
+     `(treemacs-git-untracked-face ((t (:foreground ,green))))
+     `(treemacs-git-ignored-face ((t (:foreground ,faint))))
+     `(treemacs-git-conflict-face ((t (:foreground ,red :weight bold))))
+     `(treemacs-on-success-pulse-face ((t (:background ,add-bg))))
+     `(treemacs-on-failure-pulse-face ((t (:background ,del-bg)))))))
+
+(provide 'rv-themes)
+
+;;; rv-themes.el ends here
