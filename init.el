@@ -2,7 +2,11 @@
 
 ;;; Window chrome
 
+;; Doom turns both off in its own startup rather than theming them, because
+;; their frame-parameter juggling costs a redraw and a themed scroll bar still
+;; does not match a treemacs frame.
 (tool-bar-mode -1)
+(scroll-bar-mode -1)
 
 ;;; Font
 
@@ -91,6 +95,32 @@ it is installed, and the desktop's own interface font otherwise."
     (package-refresh-contents))
   (package-install 'treemacs))
 
+(dolist (package '(nerd-icons treemacs-nerd-icons))
+  (unless (package-installed-p package)
+    (unless package-archive-contents
+      (package-refresh-contents))
+    (package-install package)))
+
+;;; Icons
+
+(defcustom rv-icons-font-family "Symbols Nerd Font Mono"
+  "Family nerd-icons draws its glyphs with.
+That is the dedicated symbols font shipped with the Nerd Fonts release.
+When it is not installed, the text font is used instead: the configured
+family is a Nerd Fonts patch and carries the same glyphs."
+  :type 'string
+  :group 'rv)
+
+;; Must be set before nerd-icons is loaded: each icon bakes the family in.
+;; Defined by nerd-icons, which must not be loaded before this is set: every
+;; icon bakes the family into its face spec at definition time.
+(defvar nerd-icons-font-family)
+
+(setq nerd-icons-font-family
+      (if (find-font (font-spec :family rv-icons-font-family))
+          rv-icons-font-family
+        rv-font-family))
+
 ;;; Treemacs
 
 (require 'treemacs)
@@ -108,11 +138,83 @@ root of the first project and remembers it from then on."
   (unless noninteractive
     (treemacs)))
 
+;; nerd-icons gives every file type one coherent glyph set instead of a
+;; mixture of treemacs' own images and text fallbacks. Doom configures
+;; treemacs the same way, and these are its settings.
+(require 'treemacs-nerd-icons)
+(treemacs-load-theme "nerd-icons")
+
 (setq treemacs-width 30
-      treemacs-git-mode 'deferred)  ; git status once the tree settles
+        treemacs-follow-after-init t
+        treemacs-is-never-other-window t
+        treemacs-sorting 'alphabetic-case-insensitive-asc
+        treemacs-git-mode 'deferred  ; git status once the tree settles
+        treemacs-collapse-dirs 3     ; "a/b/c" as one node, as Doom does
+        treemacs-persist-file (expand-file-name ".cache/treemacs-persist"
+                                                user-emacs-directory)
+        treemacs-last-error-persist-file (expand-file-name
+                                          ".cache/treemacs-last-error-persist"
+                                          user-emacs-directory))
+
+;; Following the cursor is jarring, which is why Doom switches it off too.
+(treemacs-follow-mode -1)
 
 (when rv-treemacs-start
   (add-hook 'emacs-startup-hook #'rv-treemacs-startup))
+
+;;; Theme
+
+;; The theme files require rv-themes, so their directory also goes on the
+;; `load-path' and not only on the theme search path.
+(let ((themes (expand-file-name "themes" user-emacs-directory)))
+  (add-to-list 'custom-theme-load-path themes)
+  (add-to-list 'load-path themes))
+
+(defcustom rv-theme 'system
+  "Theme to load at startup.
+`system' follows the desktop's colour scheme, `dark' and `light' pick the
+matching rv theme, and nil loads no theme."
+  :type '(choice (const :tag "Follow the desktop" system)
+                 (const :tag "Dark" dark)
+                 (const :tag "Light" light)
+                 (const :tag "None" nil))
+  :group 'rv)
+
+(defun rv--desktop-prefers-light-p ()
+  "Return non-nil when the desktop asks for a light colour scheme."
+  (when-let* ((gsettings (executable-find "gsettings")))
+    (string-match-p
+     "prefer-light"
+     (ignore-errors
+       (shell-command-to-string
+        (concat gsettings " get org.gnome.desktop.interface color-scheme"))))))
+
+(defun rv--theme-choice (choice)
+  "Return the theme symbol CHOICE selects, resolving `system'."
+  (pcase (if (eq choice 'system)
+             (if (rv--desktop-prefers-light-p) 'light 'dark)
+           choice)
+    ('light 'rv-light)
+    (_ 'rv-dark)))
+
+(defun rv-load-theme ()
+  "Load the rv theme `rv-theme' selects, replacing the other one."
+  (interactive)
+  (when rv-theme
+    (let ((theme (rv--theme-choice rv-theme)))
+      (dolist (other '(rv-dark rv-light))
+        (when (and (not (eq other theme)) (custom-theme-enabled-p other))
+          (disable-theme other)))
+      (load-theme theme t))))
+
+(defun rv-toggle-theme ()
+  "Switch between the light and dark rv themes."
+  (interactive)
+  (setq rv-theme (if (custom-theme-enabled-p 'rv-dark) 'light 'dark))
+  (rv-load-theme)
+  (message "Loaded %s" rv-theme))
+
+(rv-load-theme)
 
 ;;; Custom
 ; set the normal CUA mode
